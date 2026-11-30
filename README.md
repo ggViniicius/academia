@@ -10,6 +10,6 @@ cd backend/api-gateway
 mvn sprint-boot:run
 
 cd frontend/
-
+npm start -- --host 0.0.0.0
 
 
