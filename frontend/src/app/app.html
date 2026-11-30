@@ -1,0 +1,57 @@
+
+<div class="container">
+
+  <h1>Sistema Pagamentos Academia</h1>
+
+  <input
+    type="number"
+    #userId
+    placeholder="Digite o ID do usuário"
+  >
+
+  <button
+    class="buscar-btn"
+    (click)="buscarUsuario(userId.value)"
+  >
+    Buscar Usuário
+  </button>
+
+  <div class="resultado">
+
+    @if (erro) {
+      <h3>Erro</h3>
+      <p>{{ erro }}</p>
+    } @else if (usuario) {
+      <h2><strong>👤 Nome:</strong> {{ usuario.nome }}</h2>
+
+      <p><strong>ID:</strong> {{ usuario.id }}</p>
+
+      <p>
+        <strong>Status:</strong>
+        <span
+          [class.status-ativo]="usuario.status === 'ATIVO'"
+          [class.status-bloqueado]="usuario.status !== 'ATIVO'"
+        >
+          {{ usuario.status }}
+        </span>
+      </p>
+
+      <div class="links">
+        <h3>🔗 Links HATEOAS</h3>
+
+        @for (link of links; track link.rel) {
+          <button
+            class="link-btn"
+            (click)="acessarLink(link.href)"
+          >
+            {{ link.rel.toUpperCase() }}
+          </button>
+        }
+      </div>
+    } @else {
+      <p>Nenhum usuário carregado.</p>
+    }
+
+  </div>
+
+</div>

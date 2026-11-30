@@ -1,0 +1,41 @@
+
+{
+  "name": "Academia - Java 21 e Node 26",
+
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": true,
+      "installGradle": false
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "26"
+    }
+  },
+
+  "forwardPorts": [
+    4200,
+    8080,
+    8081,
+    8082,
+    8083,
+    5432
+  ],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "Angular.ng-template",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+
+  "postCreateCommand": "java -version && mvn -version && node --version && npm --version",
+
+  "remoteUser": "vscode"
+}
