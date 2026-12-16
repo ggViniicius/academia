@@ -32,7 +32,7 @@ jobs:
         run: chmod +x ./mvnw
 
       - name: Compilar
-        run: ./mvnw -B compile
+        run: ./mvn -B compile
 
       - name: Testar
         run: ./mvnw -B test
