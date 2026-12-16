@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # botao para rodar manualmente (util na apresentacao)
 
 jobs:
   backend:
@@ -42,3 +43,83 @@ jobs:
           name: ${{ matrix.servico }}
           path: backend/api-gateway-academia/${{ matrix.servico }}/target/*.jar
           if-no-files-found: error
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Testar
+        run: npx ng test --watch=false
+
+      - name: Guardar o artefato
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend
+          path: frontend/dist/frontend/browser
+          if-no-files-found: error
+
+  docker:
+    name: Imagem (${{ matrix.nome }})
+    needs: [backend, frontend] # so publica se todos os builds e testes passarem
+    if: github.event_name != 'pull_request' # pull request valida, mas nao publica
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: api-gateway
+            pasta: backend/api-gateway-academia/api-gateway
+            saida: target
+          - nome: usuarios-service
+            pasta: backend/api-gateway-academia/usuarios-service
+            saida: target
+          - nome: pagamentos-service
+            pasta: backend/api-gateway-academia/pagamentos-service
+            saida: target
+          - nome: frontend
+            pasta: frontend
+            saida: dist/frontend/browser
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # reaproveita o que ja foi compilado, sem compilar de novo
+      - name: Baixar o artefato
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.nome }}
+          path: ${{ matrix.pasta }}/${{ matrix.saida }}
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir e publicar a imagem
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.pasta }}
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/academia-${{ matrix.nome }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/academia-${{ matrix.nome }}:${{ github.sha }}
