@@ -35,10 +35,10 @@ jobs:
         run: ./mvn -B compile
 
       - name: Testar
-        run: ./mvnw -B test
+        run: ./mvn -B test
 
       - name: Gerar o .jar
-        run: ./mvnw -B package -DskipTests
+        run: ./mvn -B package -DskipTests
 
       - name: Guardar o artefato
         uses: actions/upload-artifact@v4
