@@ -32,13 +32,13 @@ jobs:
         run: chmod +x ./mvnw
 
       - name: Compilar
-        run: ./mvn -B compile
+        run: ./mvnw -B compile
 
       - name: Testar
-        run: ./mvn -B test
+        run: ./mvnw -B test
 
       - name: Gerar o .jar
-        run: ./mvn -B package -DskipTests
+        run: ./mvnw -B package -DskipTests
 
       - name: Guardar o artefato
         uses: actions/upload-artifact@v4
